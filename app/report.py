@@ -29,7 +29,13 @@ FONT_URL = ("https://raw.githubusercontent.com/rastikerdar/vazirmatn/v33.003/"
             "fonts/ttf/Vazirmatn-Regular.ttf")
 MAX_MESSAGE_CHARS = 3500
 
+import pandas as pd
 
+def query_df_safe(client, sql: str, columns: list[str], parameters=None) -> pd.DataFrame:
+    df = client.query_df(sql, parameters=parameters)
+    if df.empty:
+        return pd.DataFrame(columns=columns)
+    return df
 # ---------------------------------------------------------------- فونت فارسی
 def setup_font() -> str:
     path = Path(config.FONT_PATH)

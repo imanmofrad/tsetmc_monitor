@@ -34,6 +34,13 @@ MOMENTUM = 3    # کد سیگنال «تکانه خرید» در جدول alerts
 RIAL_TO_BN_TOMAN = 1e10
 
 
+
+def query_df_safe(client, sql: str, columns: list[str], parameters=None) -> pd.DataFrame:
+    df = client.query_df(sql, parameters=parameters)
+    if df.empty:
+        return pd.DataFrame(columns=columns)
+    return df
+
 def ratio(a, b) -> float:
     try:
         return float(a) / float(b) if b else 0.0

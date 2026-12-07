@@ -16,6 +16,13 @@ from . import config
 log = logging.getLogger("db")
 SCHEMA_FILE = Path(__file__).with_name("schema.sql")
 
+import pandas as pd
+
+def query_df_safe(client, sql: str, columns: list[str], parameters=None) -> pd.DataFrame:
+    df = client.query_df(sql, parameters=parameters)
+    if df.empty:
+        return pd.DataFrame(columns=columns)
+    return df
 
 def connect(retries: int = 30):
     """اتصال به ClickHouse؛ تا آماده شدن سرور صبر می‌کند."""
@@ -85,6 +92,8 @@ def current_states(client, d: date) -> dict[int, int]:
         SELECT ins_code, argMax(toInt8(state), ts) AS state
         FROM queue_states WHERE trade_date = {d:Date}
         GROUP BY ins_code""", d=d)
+    if df.empty:
+        return {}
     return {int(k): int(v) for k, v in zip(df["ins_code"], df["state"])}
 
 
@@ -143,6 +152,8 @@ def daily_closes(client, codes: list[int], before: date, days: int = 80) -> pd.D
 def history_codes(client) -> set[int]:
     """نمادهایی که سابقه روزانه‌شان قبلاً ذخیره شده."""
     df = query_df(client, "SELECT DISTINCT ins_code FROM daily_prices")
+    if df.empty:
+        return set()
     return set(df["ins_code"].astype("int64"))
 
 
