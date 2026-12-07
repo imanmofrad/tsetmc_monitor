@@ -180,4 +180,6 @@ def alerts_today(client, d: date) -> set[tuple[int, int]]:
     df = query_df(client, """
         SELECT DISTINCT ins_code, toInt8(signal) AS signal FROM alerts
         WHERE trade_date = {d:Date} AND sent""", d=d)
+    if df.empty or "ins_code" not in df.columns:
+        return set()
     return set(zip(df["ins_code"].astype("int64"), df["signal"].astype("int64")))
